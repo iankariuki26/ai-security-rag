@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A class final project (Advanced Databases for Data Science): a RAG pipeline over the MITRE ATLAS
 corpus (AI-security tactics, techniques, mitigations, case studies, entities, software). Stages:
-ingest → chunk → embed → index → retrieve → generate → evaluate. Status: retrieval milestone done
-(ingest through CLI search, tests, benchmark); generation and evaluation are next. See README.md.
+ingest → chunk → embed → index → retrieve → generate → evaluate. Status: every stage is implemented
+(generation in `rag/generate.py`, evaluation harness in `rag/evaluate.py`); the human-written
+evaluation questions and the reported numbers are in progress. See README.md.
 
 ## Collaboration workflow (required for all work in this repo)
 
@@ -42,7 +43,11 @@ Use the project venv (`.venv/`, Python 3.13, pinned in `requirements.txt`).
 .venv/bin/python -m rag.search "query" -k 5 --mode hnsw|exact [--model minilm|bge]
 .venv/bin/python -m rag.bench                  # build time, QPS, recall vs efSearch -> docs/bench_<model>.md
 .venv/bin/python scripts/milestone_queries.py  # -> docs/milestone.md
-.venv/bin/python -m pytest -q                  # needs a built DB; single test: -k test_hnsw_recall_vs_exact
+.venv/bin/python -m pytest -q                  # test_pipeline.py needs a built DB; single test: -k test_hnsw_recall_vs_exact
+.venv/bin/python -m rag.generate "question" [-k 5] [--echo]   # cited answer; echo mode if LLM_BASE_URL is unset
+.venv/bin/python -m rag.evaluate load          # eval/questions_*.yaml|jsonl -> eval_questions, eval_relevance
+.venv/bin/python -m rag.evaluate retrieval [--with-partner]   # -> docs/eval_retrieval.md
+.venv/bin/python -m rag.evaluate answers [--with-partner]     # -> docs/eval_answers_*, docs/eval_spotcheck_*
 .venv/bin/python -m rag.chunk --rebuild        # replace this config's chunks AND delete their embeddings/index rows
 ```
 
