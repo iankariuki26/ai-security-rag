@@ -6,8 +6,9 @@ AI systems. It answers questions about how attacks work, how to defend against t
 used them, and what to worry about given a system description. Every answer cites the ATLAS
 documents it drew from.
 
-**Status: retrieval milestone.** Ingest → chunk → embed → index → top-k retrieval from the command line
-are done. Generation and evaluation are next.
+**Status: pipeline complete, evaluation in progress.** Ingest → chunk → embed → index → retrieve →
+generate (answers with citations) → evaluate all run from the command line. The evaluation questions
+are being written by the team ([eval/README.md](eval/README.md)); results will be added under `docs/`.
 
 **Contributing:** read [docs/COLLABORATION.md](docs/COLLABORATION.md) first. It covers branches,
 PR review, data rules and evaluation-question ownership.
@@ -20,13 +21,23 @@ python3 -m venv .venv
 .venv/bin/python scripts/fix_macos_openmp.py     # macOS only, once after install (see "Known issues")
 
 .venv/bin/python -m rag.build                    # ingest + chunk + embed + index (~30 s on a laptop CPU)
-.venv/bin/python -m pytest -q                    # 13 integrity tests
+.venv/bin/python -m pytest -q                    # 40 tests (13 check the built database)
 
 .venv/bin/python -m rag.search "How does an adversary poison a model's training data?" -k 5
 .venv/bin/python -m rag.search "..." --mode exact                 # brute-force baseline
 .venv/bin/python scripts/milestone_queries.py    # -> docs/milestone.md (5 example queries)
 .venv/bin/python -m rag.bench                    # -> docs/bench_minilm.md (build time, QPS, recall vs efSearch)
+
+.venv/bin/python -m rag.generate "How does indirect prompt injection work?"   # answer with citations
+.venv/bin/python -m rag.generate "..." --echo    # show the assembled prompt, call no model
+
+.venv/bin/python -m rag.evaluate load            # eval/questions_*.yaml -> eval_questions, eval_relevance
+.venv/bin/python -m rag.evaluate retrieval       # -> docs/eval_retrieval.md (recall@k, hit@k, MRR)
+.venv/bin/python -m rag.evaluate answers         # -> docs/eval_answers_*.md, docs/eval_spotcheck_*.md
 ```
+
+Generation needs an OpenAI-compatible endpoint, set as in Lab 10: `LLM_BASE_URL`, `LLM_API_KEY`,
+`LLM_MODEL`. Without `LLM_BASE_URL`, `rag.generate` runs in echo mode and prints the prompt.
 
 The first run downloads the pinned ATLAS release from GitHub and the embedding model from Hugging
 Face. Nothing calls a paid API.
@@ -40,6 +51,8 @@ Face. Nothing calls a paid API.
 | 3 embed | `rag/embed.py` | `chunks` | `embeddings` |
 | 4 index | `rag/index.py` | `embeddings` | `data/index/*.faiss`, `*.npy`, `index_rows` |
 | 5 retrieve | `rag/search.py` | index files, `index_rows`, `chunks`, `documents` | – |
+| 6 generate | `rag/generate.py` | the hits from stage 5 | – (prints the answer and the documents it cites) |
+| 7 evaluate | `rag/evaluate.py` | `eval/questions_*`, stages 5 and 6 | `eval_questions`, `eval_relevance`, `docs/eval_*` |
 
 Every stage reads its input from SQLite (`data/atlas.db`) and writes its output back, never through
 in-memory lists, so the chunks, vectors and evaluation labels cannot drift apart. Every stage is
@@ -114,6 +127,20 @@ full table in [docs/bench_minilm.md](docs/bench_minilm.md)):
 At 2,307 vectors brute force is already fast, and HNSW only pays off at efSearch ≤ 32. Building the
 index takes 0.2 s. Embedding the query (≈3 ms) costs about 100× more than searching for it. Numbers
 are from one laptop run; re-run `rag.bench` on your machine.
+
+**Generation.** The prompt lists the retrieved chunks as numbered sources `[1]`..`[k]`, each with
+its `doc_id`, followed by the question. The model is told to answer only from those sources, cite
+them by number, and say so when they do not contain the answer. `rag.generate` then maps each
+`[n]` back to its chunk and document, so a citation can only name a document that was retrieved;
+a number that matches no source is reported as an invalid citation. No framework is used.
+
+**Evaluation.** Questions live in `eval/questions_<author>.yaml`, written by team members, and
+are loaded into `eval_questions` and `eval_relevance`. Retrieval is scored at the document level:
+recall@k is the share of a question's labeled documents found in the top-k chunks, hit@k is whether
+at least one was found, and MRR is the mean of 1/rank of the first chunk from a labeled document.
+Several chunks from one document count once. Answers get automatic citation checks and two 0–2
+scores from an LLM judge, with a seeded sample written out for hand grading. The partner team's
+questions are a held-out set and are excluded unless `--with-partner` is passed.
 
 ## Known issues
 
