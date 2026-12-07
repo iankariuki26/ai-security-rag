@@ -1,0 +1,76 @@
+author: Ian Kariuki
+questions:
+  - q_id: ian-01
+    q_type: id-lookup
+    question: "What does AML.T0133 tell me about ai agent runtime?"
+    relevant_doc_ids:
+      - atlas:AML.T0133
+  - q_id: ian-02
+    q_type: id-lookup
+    question: "What technique could I filter for that tells me about targeted cloaking?"
+    relevant_doc_ids:
+      - atlas:AML.T0134
+  - q_id: ian-03
+    q_type: attack
+    question: "What material might be recovered through the extracting memorized data technique?"
+    relevant_doc_ids:
+      - atlas:AML.T0137.003
+  - q_id: ian-04
+    q_type: id-lookup
+    question: "What ID refers to a technique related to compromised accounts?"
+    relevant_doc_ids:
+      - atlas:AML.T0139
+  - q_id: ian-05
+    q_type: defense
+    question: "How can i decrease the amount of requests a user can ask of an AI service"
+    relevant_doc_ids:
+      - atlas:AML.M0004
+  - q_id: ian-06
+    q_type: id-lookup
+    question: "How is AML.M0007 related to training data?"
+    relevant_doc_ids:
+      - atlas:AML.M0007
+  - q_id: ian-07
+    q_type: evidence
+    question: "Can you tell me about the case study where M365 was used to hijack some sort of financial transaction?"
+    relevant_doc_ids:
+      - atlas:AML.CS0026
+  - q_id: ian-08
+    q_type: defense
+    question: "How does mitre say about input output validations affect on prompt injections?"
+    relevant_doc_ids:
+      - atlas:AML.M0033
+  - q_id: ian-09
+    q_type: attack
+    question: "Why would I worry about an attacker poisoning my RAG systems?"
+    relevant_doc_ids:
+      - atlas:AML.T0070
+      - atlas:AML.T0071
+  - q_id: ian-10
+    q_type: id-lookup
+    question: "If one of AML.T0073 or AML.T0075 is about mimicking, what examples does it use of tools or services that can be impersonated?"
+    relevant_doc_ids:
+      - atlas:AML.T0073
+  - q_id: ian-11
+    q_type: id-lookup
+    question: "Which ID can tell me about how memory can be manipulated in a LLM to alter future chats?"
+    relevant_doc_ids:
+      - atlas:AML.T0080.000
+  - q_id: ian-12
+    q_type: id-lookup
+    question: "What does AML.T0088 tell me about deepfakes?"
+    relevant_doc_ids:
+      - atlas:AML.T0088
+  - q_id: ian-13
+    q_type: defense
+    question: "Where, if any, does atlas recommend a way to defend against exfiltrations in AI User interfaces?"
+    relevant_doc_ids:
+      - atlas:AML.T0136
+  - q_id: ian-14
+    q_type: threat-model
+    question: "What could go wrong with not securing your system prompt from an attack?"
+    relevant_doc_ids:
+      - atlas:AML.T0069.002
+      - atlas:AML.T0085.003
+      - atlas:AML.T0069.001
+      - atlas:AML.T0069
